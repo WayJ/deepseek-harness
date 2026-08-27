@@ -1033,9 +1033,6 @@ importers:
       '@deepseek-ai/dsh-command-goal':
         specifier: workspace:^
         version: link:../../goal/command-goal
-      '@deepseek-ai/dsh-command-plugins':
-        specifier: workspace:^
-        version: link:../../interaction/command-plugins
       '@deepseek-ai/dsh-commands':
         specifier: workspace:^
         version: link:../../interaction/commands
@@ -5233,16 +5230,6 @@ importers:
       '@deepseek-ai/dsh-invariants':
         specifier: workspace:^
         version: link:../../runtime-diagnostics/invariants
-
-  packages/interaction/command-plugins:
-    dependencies:
-      '@deepseek-ai/dsh-commands':
-        specifier: workspace:*
-        version: link:../commands
-    devDependencies:
-      '@deepseek-ai/cordis':
-        specifier: workspace:^
-        version: link:../../../vendor/cordis
 
   packages/interaction/commands:
     dependencies:
