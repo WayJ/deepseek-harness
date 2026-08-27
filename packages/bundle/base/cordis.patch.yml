@@ -240,6 +240,9 @@
     - id: skill-filesystem
       name: '@deepseek-ai/dsh-skill-filesystem'
 
+    - id: skill-cc-plugin
+      name: '@deepseek-ai/dsh-skill-cc-plugin'
+
     - id: skill-badge
       name: '@deepseek-ai/dsh-skill-badge'
       disabled: true
