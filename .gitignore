@@ -34,8 +34,10 @@ apps/web/dist/
 .artifacts/
 .dsh-build/
 .playwright-mcp/
+.playwright-cli/
 .orig
 .worktrees/
 worktrees/
 .agents/worktrees/
+.agents/plugins/
 .typert-*/

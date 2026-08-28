@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto'
 import type { z } from 'zod'
 import type { ApiProxy, MuxFrame, HostFrame } from '../api/index.ts'
 import { sessionLogQuerySchema } from '../api/downloads.schema.ts'
+import { PDF_EXPORT_REQUEST_SCHEMA } from '../api/pdf-export.schema.ts'
 import type { RequestPayload, ResponseValue, RpcMethodMap } from '../api/rpc-map.ts'
 import type { ClientRequest, RpcError, RpcRequest, RpcResponse, ServerRequest, ServerResponse } from '../api/rpc.ts'
 import { RpcId } from '../api/rpc.ts'
@@ -268,6 +269,41 @@ export function toFetchHandler(api: ApiProxy): { fetch: typeof fetch } {
         if (req.method === 'GET') return response
         await response.body?.cancel()
         return new Response(null, { status: response.status, headers: response.headers })
+      }
+
+      // Session PDF 导出端点 (类似 session.export)
+      if (path === '/api/session.pdf' && (req.method === 'GET' || req.method === 'HEAD')) {
+        const parsed = sessionLogQuerySchema.safeParse(Object.fromEntries(url.searchParams))
+        if (!parsed.success) {
+          return new Response('missing or invalid sessionId query parameter', { status: 400 })
+        }
+
+        const theme = url.searchParams.get('theme') || 'github-light'
+        const response = await api.pdfExport.exportSessionToPdf(parsed.data.sessionId, theme, req.signal)
+        if (req.method === 'GET') return response
+        await response.body?.cancel()
+        return new Response(null, { status: response.status, headers: response.headers })
+      }
+
+      // PDF 导出端点 (POST 方法，用于自定义内容)
+      if (path === '/api/pdf.export' && req.method === 'POST') {
+        let body: unknown
+        try {
+          body = await req.json()
+        } catch {
+          return new Response('body is not JSON', { status: 400 })
+        }
+
+        const parsed = PDF_EXPORT_REQUEST_SCHEMA.safeParse(body)
+        if (!parsed.success) {
+          return new Response('invalid PDF export request', { status: 400 })
+        }
+
+        try {
+          return await api.pdfExport.exportToPdf(parsed.data, req.signal)
+        } catch (error) {
+          return new Response(`PDF export failed: ${String(error)}`, { status: 500 })
+        }
       }
 
       if (req.method !== 'POST' || !path.startsWith('/api/')) {

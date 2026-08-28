@@ -3591,6 +3591,19 @@ export function createApiProxy(ctx: Context, defaults: ApiProxyDefaults): ApiPro
       },
     },
 
+    pdfExport: {
+      async exportSessionToPdf(sessionId, theme, signal) {
+        const { PdfExportService } = await import('./implementation/pdf-export.js')
+        const service = new PdfExportService(ctx)
+        return service.exportSessionToPdf(sessionId, theme, signal)
+      },
+      async exportToPdf(request, signal) {
+        const { PdfExportService } = await import('./implementation/pdf-export.js')
+        const service = new PdfExportService(ctx)
+        return service.exportToPdf(request, signal)
+      },
+    },
+
     respond(message: ClientResponse): Promise<RpcReceipt> {
       // Route by the echoed rpcId (the wire correlation): approvals first,
       // then questions — the two registries share one id space of UUIDs.
